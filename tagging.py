@@ -36,3 +36,9 @@ def expand_tags(tags: list[str]) -> list[str]:
             if tag in children:
                 expanded.add(parent)
     return list(expanded)
+
+
+def tag_similarity(left: set[str], right: set[str]) -> float:
+    """Jaccard係数。両集合が空の場合は0を返す。"""
+    intersection = len(left & right)
+    return intersection / max(len(left) + len(right) - intersection, 1)
