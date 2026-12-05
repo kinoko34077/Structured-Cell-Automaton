@@ -23,6 +23,7 @@ Last verified: 2026-10-03 — semantic snapshot validation accepted through Issu
 - The extended GUI keeps the visible cell-count slider transparent: a changed value remains pending until `セル数を適用` explicitly regenerates the experiment and resets dependent output/cache state
 - Extended-GUI visualization builders support `show=False`, so Streamlit-owned cached rendering does not open or block on Matplotlib windows; standalone callers retain the default display behavior
 - Score, generation, and similarity pruning return deterministic removed counts that the UI reports as effect magnitude or explicit no-op
+- Memory reactivation and similarity pruning construct each candidate's tag set only once per invocation; pruning reuses temporary retained sets and both operations preserve the existing Jaccard comparison, ordering, and removal semantics.
 - Evolution actions report completion with either emitted output or an explicit no-emission result
 - Quicksave persistence uses immutable generation files plus an atomically replaced manifest with SHA-256 component verification; interrupted saves keep the prior manifest authoritative.
 - Quicksave save names are validated as logical identifiers and cannot contain path separators, traversal forms, absolute-path syntax, or Windows reserved device names.
