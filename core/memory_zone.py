@@ -15,6 +15,11 @@ def prune_memory_by_generation(memory_zone, current_generation: int, max_age_gen
     """世代差による記憶淘汰を設定値から実行する。"""
     return memory_zone.prune_by_generation(current_gen=current_generation, max_age=max_age_generations)
 
+def _tag_similarity(left: set[str], right: set[str]) -> float:
+    intersection = len(left & right)
+    return intersection / max(len(left) + len(right) - intersection, 1)
+
+
 class MemoryZone:
     """
     記憶圏クラス。構文を辞書で管理し、再活性や世代淘汰を提供する。
@@ -46,9 +51,12 @@ class MemoryZone:
         Returns:
             List[Syntax]: 条件を満たす構文リスト
         """
+        if not self.pool:
+            return []
+        trigger_set = set(trigger_tags)
         return [
             s for s in self.pool.values()
-            if len(set(s.tags) & set(trigger_tags)) / max(len(set(s.tags) | set(trigger_tags)), 1) >= threshold
+            if _tag_similarity(set(s.tags), trigger_set) >= threshold
         ]
 
     def prune_by_score(self, min_score=0.3):
@@ -73,12 +81,12 @@ class MemoryZone:
         """類似タグをもつ冗長構文を圧縮（タグのJaccard類似）"""
         before_count = len(self.pool)
         unique = {}
+        retained_tags = []
         for sid, s in self.pool.items():
-            if all(
-                len(set(s.tags) & set(u.tags)) / max(len(set(s.tags) | set(u.tags)), 1) < threshold
-                for u in unique.values()
-            ):
+            tags = set(s.tags)
+            if all(_tag_similarity(tags, other) < threshold for other in retained_tags):
                 unique[sid] = s
+                retained_tags.append(tags)
         self.pool = unique
         return before_count - len(self.pool)
 
