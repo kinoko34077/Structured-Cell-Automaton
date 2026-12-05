@@ -1,6 +1,7 @@
 import math
 from typing import List
 from core import Cell, Syntax
+from tagging import tag_similarity
 
 def evaluate_syntax(syntax: Syntax, cell_dict: dict, memory_pool: List[Syntax] = []) -> float:
     cells = [cell_dict[cid] for cid in syntax.cell_ids if cid in cell_dict]
@@ -15,7 +16,7 @@ def evaluate_syntax(syntax: Syntax, cell_dict: dict, memory_pool: List[Syntax] =
     # 創造性: 過去構文との差分（タグ重複率の反転）
     if memory_pool:
         max_overlap = max(
-            len(set(s.tags).intersection(unique_tags)) / max(len(set(s.tags).union(unique_tags)), 1)
+            tag_similarity(set(s.tags), unique_tags)
             for s in memory_pool
         )
         creativity_score = 1.0 - max_overlap  # 類似構文が多いと低評価
