@@ -271,10 +271,10 @@ with st.expander("⚙️ 操作パネル（進化・思考・淘汰）", expande
 # 📊 各種可視化（2×2表示）
 # =========================
 
-# 🎯 可視化のための全タグ一覧（syntax_pool + emitted 両方）
-all_tags = sorted(set(
+# 🎯 ヒートマップ入力の全タグ集合。行順は描画側だけで確定する。
+all_tags = frozenset(
     tag for syn in (syntax_pool + emitted) for tag in syn.tags
-))
+)
 
 st.subheader("📊 可視化ビュー（構文クラスタ・系譜・共起・スコア）")
 fig_size=(8, 3)
@@ -329,7 +329,7 @@ with col4:
     heatmap_figure = get_cached_figure(
         st.session_state.sca_visualization_cache,
         "heatmap",
-        (syntax_signature(emitted, include_score=True), tuple(all_tags)),
+        (syntax_signature(emitted, include_score=True), all_tags),
         lambda: draw_score_heatmap(
             emitted, all_tags, use_streamlit=False, show=False, figsize=fig_size
         ),
