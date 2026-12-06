@@ -20,6 +20,7 @@ Last verified: 2026-10-03 — semantic snapshot validation accepted through Issu
 - The latest `意味タグに変換` result is persisted as plain session-state data (`input`, inferred/expanded tags, and already-linearized reactivated lines) and remains visible across unrelated reruns
 - Matplotlib visualization figures are cached in Streamlit session state by renderer-specific deterministic syntax/tag input signatures and re-displayed without rebuilding on unrelated reruns
 - The extended GUI renders cached figures with `use_streamlit=False` and `st.pyplot`, so unrelated control reruns reuse the four renderer-specific figures
+- The heatmap cache key uses the immutable tag set; only the renderer sorts its rows on cache miss (#32). The public renderer's ordering is unchanged.
 - The extended GUI keeps the visible cell-count slider transparent: a changed value remains pending until `セル数を適用` explicitly regenerates the experiment and resets dependent output/cache state
 - Extended-GUI visualization builders support `show=False`, so Streamlit-owned cached rendering does not open or block on Matplotlib windows; standalone callers retain the default display behavior
 - Score, generation, and similarity pruning return deterministic removed counts that the UI reports as effect magnitude or explicit no-op

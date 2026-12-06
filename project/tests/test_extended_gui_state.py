@@ -96,6 +96,12 @@ class ExtendedGuiStateTests(unittest.TestCase):
         cache = app.session_state["sca_visualization_cache"]
         expected_keys = {"cluster", "genealogy", "cooccurrence", "heatmap"}
         self.assertEqual(set(cache), expected_keys)
+        tag_key = cache["heatmap"]["signature"][1]
+        self.assertIsInstance(tag_key, frozenset)
+        self.assertEqual(tag_key, frozenset(
+            tag for syn in (app.session_state["sca_syntax_pool"] +
+                            app.session_state["sca_emitted"]) for tag in syn.tags
+        ))
         figures = {key: cache[key]["figure"] for key in expected_keys}
 
         self._button(app, PRUNE_LABEL).click().run()
